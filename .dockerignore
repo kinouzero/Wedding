@@ -1,0 +1,17 @@
+**
+!admin.py
+!exports.py
+!gallery.py
+!invitations.py
+!storage.py
+!app.py
+!challenges.py
+!challenges.json
+!migrate-v*.sql
+!photos.py
+!requirements.txt
+!schema.sql
+!static/
+!static/**
+!templates/
+!templates/**

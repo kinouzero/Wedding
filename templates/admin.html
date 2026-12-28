@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration · Memories</title>
+  <link rel="icon" type="image/svg+xml" href="/static/heart.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/admin.css">
+  <script defer src="/static/admin.js"></script>
+</head>
+<body class="joined">
+<header>
+  <a class="brand" href="/">Memories</a>
+  <nav class="tools">
+    <a class="pill" href="/">Voir l’album</a>
+    {% if authenticated %}<button class="pill" id="logout">Déconnexion</button>{% endif %}
+  </nav>
+</header>
+{% if authenticated %}
+<nav class="admin-menu" aria-label="Administration">
+  <a href="/admin/dashboard" {% if section == "dashboard" %}aria-current="page"{% endif %}>Tableau de bord</a>
+  <a href="/admin/gallery" {% if section == "photos" %}aria-current="page"{% endif %}>Photos</a>
+  <a href="/admin/qr" {% if section == "qr" %}aria-current="page"{% endif %}>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3v4M21 14v2M18 21h3v-2"/></svg>
+    QR code
+  </a>
+</nav>
+{% endif %}
+{% if not authenticated %}
+<main class="signin stationery">
+  <img class="camera" src="/static/camera.svg" alt="">
+  <h1>Administration</h1>
+  {% if enabled %}
+  <form method="post" id="authenticate">
+    <label for="password">Mot de passe administrateur</label>
+    <div class="field"><input type="password" id="password" required autocomplete="current-password"></div>
+    <p class="error" role="alert"></p>
+    <button class="primary">Se connecter</button>
+  </form>
+  {% else %}
+  <p>L’administration n’est pas activée pour cet album.</p>
+  {% endif %}
+</main>
+{% elif section == "dashboard" %}
+{% include "dashboard.html" %}
+{% elif section == "qr" %}
+<main id="invitation">
+  <section class="invite-card stationery">
+    <p class="eyebrow">Notre album de mariage</p>
+    <h1>{{ first }} <em>&amp;</em> {{ second }}</h1>
+    <div class="date">{{ date }}</div>
+    <img id="code" src="/invitation.png" alt="QR code en forme de cœur pour rejoindre l’album">
+    <p>Scannez ce QR code pour partager vos photos et relever les défis de la soirée.</p>
+    {% if preview %}<p class="error">Aperçu local · Ce code fonctionne uniquement sur cet ordinateur.</p>{% endif %}
+  </section>
+  <div class="invite-tools">
+    <button class="primary" id="print" disabled>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11.5h1"/></svg>
+      Imprimer l’invitation
+    </button>
+    <a class="text" href="/invitation.png" download="memories-heart.png">Télécharger le QR code</a>
+    <p class="error" role="alert"></p>
+  </div>
+</main>
+{% else %}
+<main id="manage" data-limit="{{ batch_limit }}">
+  <div class="heading">
+    <div><p>Administration</p><h1>Photos de l’album</h1></div>
+    <a class="primary" id="download" href="/admin/album.zip" download hidden>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      Tout télécharger (.zip)
+    </a>
+  </div>
+  <div id="export" hidden role="status">
+    <label for="zip-progress">Préparation du ZIP</label>
+    <progress id="zip-progress" max="100" value="0"></progress>
+    <span></span>
+  </div>
+  <div class="actions">
+    <div><strong id="total">Chargement…</strong><button id="refresh" class="link">Actualiser</button></div>
+    <button id="selectAll" class="link" hidden>Sélectionner les photos affichées</button>
+    <button class="pill" id="remove" disabled>Supprimer la sélection</button>
+  </div>
+  <p role="status" id="message"></p>
+  <div id="library"></div>
+  <button class="pill" id="more" hidden>Voir plus de photos</button>
+  <template id="card">
+    <article>
+      <div class="picture">
+        <button class="enlarge"><img loading="lazy" alt=""></button>
+        <input type="checkbox">
+      </div>
+      <div class="bar"><strong></strong>
+        <button class="trash" title="Supprimer cette photo">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>
+        </button>
+      </div>
+      <p></p>
+    </article>
+  </template>
+  <dialog id="confirm" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <p>Cette suppression est définitive. Les photos disparaîtront de l’album pour tous les invités.</p>
+    <div id="review"></div>
+    <button class="primary" id="commit">Supprimer définitivement</button>
+    <button class="text" id="cancel" autofocus>Annuler</button>
+  </dialog>
+  <dialog id="preview" aria-label="Photo agrandie">
+    <button class="round close" aria-label="Fermer">×</button>
+    <img alt="">
+  </dialog>
+</main>
+{% endif %}
+</body>
+</html>

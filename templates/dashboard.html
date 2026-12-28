@@ -1,0 +1,58 @@
+<main id="dashboard">
+  <div class="heading">
+    <div><p>{{ first }} &amp; {{ second }}</p><h1>Tableau de bord</h1></div>
+    <a class="pill" href="/admin/dashboard?page={{ overview.page }}">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M4 19v-6h6M5 8a8 8 0 0 1 15 3M4 13a8 8 0 0 0 15 3"/></svg>
+      Actualiser
+    </a>
+  </div>
+  <dl class="totals">
+    <div><dt>Inscriptions</dt><dd id="registered">{{ overview.registered }}</dd></div>
+    <div><dt>Photos</dt><dd id="photo-total">{{ overview.photos }}</dd></div>
+    <div><dt>Sans défi</dt><dd id="untagged">{{ overview.untagged }}</dd></div>
+    <div><dt>Défis relevés</dt><dd id="completed">{{ overview.completed }} <span>/ {{ overview.challenges|length }}</span></dd></div>
+  </dl>
+  <div class="reports">
+    <section>
+      <h2>Défis photos</h2>
+      {% if overview.challenges %}
+      <progress value="{{ overview.completed }}" max="{{ overview.challenges|length }}" aria-label="Défis relevés"></progress>
+      <ol class="challenge-stats">
+        {% for label, count in overview.challenges %}
+        <li>
+          <span class="rank{% if count %} achieved{% endif %}">{{ "✓" if count else loop.index }}</span>
+          <span>{{ label }}</span>
+          <strong>{{ count }} photo{{ "s" if count > 1 }}</strong>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p>Aucun défi configuré.</p>
+      {% endif %}
+    </section>
+    <section id="participants">
+      <h2>Invités inscrits</h2>
+      {% if overview.registered %}
+      <p>Une ligne par session de navigateur, même sans photo.</p>
+      <table aria-label="Participation des invités">
+        <thead><tr><th>Pseudo</th><th>Photos</th><th>Défis relevés</th></tr></thead>
+        <tbody>
+          {% for guest in overview.participants %}
+          <tr><th scope="row"><bdi>{{ guest.nickname }}</bdi></th><td>{{ guest.photos }}</td><td>{{ guest.completed }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if overview.pages > 1 %}
+      <nav class="pagination" aria-label="Pages des invités">
+        {% if overview.page > 1 %}<a class="link" href="?page={{ overview.page - 1 }}#participants">Précédente</a>{% endif %}
+        <span>{{ overview.page }} / {{ overview.pages }}</span>
+        {% if overview.page < overview.pages %}<a class="link" href="?page={{ overview.page + 1 }}#participants">Suivante</a>{% endif %}
+      </nav>
+      {% endif %}
+      {% else %}
+      <p>Aucun invité inscrit pour le moment.</p>
+      {% endif %}
+    </section>
+  </div>
+  <p class="error" role="alert"></p>
+</main>
